@@ -57,8 +57,9 @@ Sabitler (`model alias'ları, chunk boyutu, top-k, yollar`) tek yerde:
 ## 3. Kurulum (Windows / PowerShell)
 
 Gereksinimler: Windows, Python 3.9+ (geliştirme 3.13 ile yapıldı),
-model indirme için tek seferlik internet bağlantısı, modeller için
-~3 GB disk ve çalışma anında ~3 GB boş RAM.
+model indirme için tek seferlik internet bağlantısı ve modeller için
+~5.3 GB disk alanı (geliştirme ve testler 15.6 GB RAM'li makinede
+yapıldı).
 
 **1. Foundry Local'ı kur:**
 
@@ -88,22 +89,21 @@ pip install -r requirements.txt
 > aktif olmamasındandır. Paketi yeniden kurmadan önce komut isteminin
 > başında `(.venv)` yazdığını doğrulayın.
 
-**4. Sohbet modelini indir** (kod yalnızca embedding modelini kendisi
-indirir):
-
-```powershell
-foundry model download phi-4-mini
-```
-
-**5. Bilgi tabanını içeri al:**
+**4. Bilgi tabanını içeri al:**
 
 ```powershell
 python ingest.py
 ```
 
-İlk çalıştırmada embedding modeli (~478 MB) indirilir — bağlantıya göre
-birkaç dakika sürebilir. Veritabanı zaten doluysa script temizleyip
-yeniden doldurmadan önce onay ister.
+Modelleri ayrıca indirmek gerekmez; kod ilk çalıştırmada kendisi indirir.
+`python ingest.py` ilk kez çalıştırıldığında embedding modeli iner
+(`qwen3-embedding-0.6b-generic-cpu`, ~495 MB), `python cli.py` ilk kez
+çalıştırıldığında sohbet modeli iner (`Phi-4-mini-instruct-generic-cpu`,
+~4.8 GB — CPU varyantı). İnternet bağlantısı yalnızca bu iki adımda
+gereklidir; sonrasında sistem tamamen çevrimdışı çalışır.
+
+Veritabanı zaten doluysa `ingest.py` temizleyip yeniden doldurmadan önce
+onay ister.
 
 ## 4. Kullanım
 
@@ -136,8 +136,9 @@ I don't have that information in my documents.
 Models unloaded. Bye.
 ```
 
-İlk soru model yüklemesini içerdiği için belirgin yavaştır; sonraki
-sorular yüklü modeli yeniden kullanır. Bilgi tabanında olmayan bir soru
+İlk çalıştırmada sohbet modeli indirilir (~4.8 GB, tek seferlik) ve ilk
+soru model yüklemesini içerdiği için belirgin yavaştır; sonraki sorular
+yüklü modeli yeniden kullanır. Bilgi tabanında olmayan bir soru
 sorulduğunda sistem uydurmak yerine reddeder ve kaynak listelemez.
 
 ## 5. Tasarım Kararları ve Gerekçeleri
@@ -209,6 +210,12 @@ RAG'i yanlış tanımladı, doğruluk kriterini geçemedi.
   İngilizce. Bu bilinçli bir karar: `phi-4-mini` Türkçede zayıf ve
   refusal garantisi hassas talimat takibi gerektiriyor; Türkçe'de bu
   güvence verilemedi.
+- **CLI ve SDK ayrı dünyalar.** Foundry Local CLI ile Python SDK ayrı
+  model önbellekleri ve ayrı execution provider kurulumları kullanır;
+  `foundry model list` çıktısı SDK'nın gerçekte kullandığı varyantı
+  yansıtmaz (örn. CLI GPU varyantı gösterirken SDK CPU varyantını
+  çalıştırır). Bu ayrım, performans teşhisini zorlaştıran etkenlerden
+  biriydi.
 - **Ölçek.** Benzerlik araması brute-force: her soruda 1024 boyutlu
   sorgu vektörü tüm chunk vektörleriyle tek tek karşılaştırılır. 22
   chunk'ta bu anlıktır; on binlerce chunk'a çıkıldığında yaklaşık arama

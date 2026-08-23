@@ -35,6 +35,8 @@ def _get_chat_client():
     global _chat_model, _chat_client
     if _chat_client is None:
         _chat_model = retrieval.get_manager().catalog.get_model(config.CHAT_MODEL)
+        # İlk kurulumda model diskte yoksa indirilir; zaten indirilmişse no-op.
+        _chat_model.download(lambda p: print(f"\rDownloading model: {p:.0f}%", end="", flush=True))
         _chat_model.load()
         _chat_client = _chat_model.get_chat_client()
     return _chat_client
