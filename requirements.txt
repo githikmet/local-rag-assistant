@@ -1,0 +1,3 @@
+# Doğrudan bağımlılıklar (sürümler CLAUDE.md'de doğrulanan kurulu sürümler)
+foundry-local-sdk==1.2.4
+openai==3.2.0
