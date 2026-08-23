@@ -1,3 +1,4 @@
 # Doğrudan bağımlılıklar (sürüm CLAUDE.md'de doğrulanan kurulu sürüm)
 foundry-local-sdk==1.2.4
 numpy==2.5.2
+streamlit==1.61.1

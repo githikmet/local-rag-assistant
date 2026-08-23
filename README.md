@@ -141,6 +141,21 @@ soru model yüklemesini içerdiği için belirgin yavaştır; sonraki sorular
 yüklü modeli yeniden kullanır. Bilgi tabanında olmayan bir soru
 sorulduğunda sistem uydurmak yerine reddeder ve kaynak listelemez.
 
+### Web arayüzü (Streamlit)
+
+CLI'a ek olarak aynı pipeline'ı saran bir web arayüzü vardır; mevcut
+modüllere dokunmaz, CLI çalışmaya devam eder:
+
+```powershell
+streamlit run app.py
+```
+
+Tarayıcıda açılan sayfada soru sorulur; cevap ve kaynak belgeler kart
+görünümünde, retrieval'ın getirdiği chunk'lar ise skorlarıyla birlikte
+açılır "Retrieved context" panelinde gösterilir. Refusal durumunda
+kaynak gösterilmez (CLI ile aynı mantık). Modeller `st.cache_resource`
+ile bir kez yüklenir.
+
 ## 5. Tasarım Kararları ve Gerekçeleri
 
 **Neden SQLite (özel vektör veritabanı değil)?** Bilgi tabanı 5-10

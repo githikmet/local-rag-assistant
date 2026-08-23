@@ -1,0 +1,8 @@
+# Streamlit tema ayarları: nötr palet, tek vurgu rengi (indigo).
+# Vurgu rengi yalnızca buton ve skor rozetlerinde görünür.
+[theme]
+base = "light"
+primaryColor = "#4F46E5"
+backgroundColor = "#FAFAFA"
+secondaryBackgroundColor = "#F1F3F6"
+textColor = "#1F2937"
