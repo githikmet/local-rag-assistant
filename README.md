@@ -150,11 +150,26 @@ modüllere dokunmaz, CLI çalışmaya devam eder:
 streamlit run app.py
 ```
 
-Tarayıcıda açılan sayfada soru sorulur; cevap ve kaynak belgeler kart
-görünümünde, retrieval'ın getirdiği chunk'lar ise skorlarıyla birlikte
-açılır "Retrieved context" panelinde gösterilir. Refusal durumunda
-kaynak gösterilmez (CLI ile aynı mantık). Modeller `st.cache_resource`
-ile bir kez yüklenir.
+Koyu temalı, kart tabanlı arayüz; tasarım ekran kaydında okunabilirlik
+için yapıldı:
+
+- **Skor çubukları:** "Retrieved context" panelinde her chunk'ın
+  benzerlik skoru renkli yatay çubukla gösterilir (0.60 üstü yeşil,
+  0.35–0.60 amber, altı sönük gri) — yüksek skor → cevap, düşük skor →
+  dürüst red deseni bir bakışta görünür.
+- **Örnek soru butonları:** demo sorularını tek tıkla girdi alanına
+  doldurur.
+- **Refusal ayrımı:** cevap kartı normal cevapta yeşil, red durumunda
+  amber sol şerit ve "No answer in knowledge base" etiketi taşır; redde
+  kaynak gösterilmez (CLI ile aynı mantık).
+- **Yanıt süresi:** her cevabın altında gerçek üretim süresi yazar
+  ("Generated in 27.4s").
+- **Durum rozeti ve istatistikler:** başlıkta `phi-4-mini · local ·
+  offline` rozeti; sayfa altında veritabanından canlı okunan belge /
+  chunk / vektör boyutu satırı.
+
+Modeller `st.cache_resource` ile bir kez yüklenir; kaynaklar
+`answer_query()`'nin programatik `sources` alanından gelir.
 
 ## 5. Tasarım Kararları ve Gerekçeleri
 

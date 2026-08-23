@@ -1,8 +1,8 @@
-# Streamlit tema ayarları: nötr palet, tek vurgu rengi (indigo).
-# Vurgu rengi yalnızca buton ve skor rozetlerinde görünür.
+# Streamlit tema: koyu gri-mavi zemin, tek vurgu rengi (camgöbeği).
+# Kart yüzeyleri ve rozet renkleri app.py içindeki CSS'te, bu temayla uyumlu.
 [theme]
-base = "light"
-primaryColor = "#4F46E5"
-backgroundColor = "#FAFAFA"
-secondaryBackgroundColor = "#F1F3F6"
-textColor = "#1F2937"
+base = "dark"
+primaryColor = "#22d3ee"
+backgroundColor = "#0f1419"
+secondaryBackgroundColor = "#161d26"
+textColor = "#f0f4f8"
