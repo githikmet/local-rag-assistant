@@ -25,9 +25,9 @@ Başlıklar takip eden paragraflarla birleşti, cümle ortasından bölünme yok
 
 ## 2. Sistematik Test — 12 Soru
 
-Yöntem: her soru `answer_query()` ile bir kez çalıştırıldı; süreler model
-yüklemesi hariçtir (ölçümden önce ısınma sorgusu koşuldu). Cevap sütunu
-özetlenmiştir; ham çıktılar test koşusunda kaydedildi.
+Yöntem: her soruyu `answer_query()` ile bir kez çalıştırdım; süreler
+model yüklemesi hariç (ölçümden önce ısınma sorgusu koştum). Cevap
+sütunu özet; ham çıktıları test koşusu sırasında kaydettim.
 
 | # | Question | Expected | Answer | Top score | Source correct? | Result |
 |---|----------|----------|--------|-----------|-----------------|--------|
@@ -85,8 +85,7 @@ anda bellekte.
   sistem promptuna "bağlamı olduğu gibi aktar, çıkarım yapma" benzeri bir
   kural eklemek; daha küçük chunk'larla avantaj/dezavantaj paragraflarını
   ayırmak. Kök neden model kapasitesi olduğundan prompt ile tamamen
-  çözülemeyebilir — bu, küçük yerel modelin bilinen sınırı olarak
-  README'ye limitasyon diye yazılmalı.
+  çözülemeyebilir — bu sınırı README'de limitasyon olarak belgeledim.
 - **Q2: retrieval top-1 isabetsiz.** Yaşam döngüsü sorusunda birinci chunk
   yanlış belgeden geldi (setup belgesi de "download/load" kelimelerini
   içeriyor). TOP_K=3 sayesinde doğru chunk'lar da bağlamdaydı ve cevap
@@ -101,19 +100,20 @@ anda bellekte.
 - **Kaynak satırı biçimi tutarsız.** Model kendi "Sources:" satırını dört
   farklı biçimde yazdı (`[x]`, `[Source: x]`, `<x>`, düz). CLI bu satırı
   atıp kaynakları programatik alandan gösterdiği için kullanıcıya
-  yansımıyor; ama modelin biçim talimatına tam uymadığı not edilmeli.
+  yansımıyor; ama model biçim talimatına tam uymuyor.
 - **Hız.** Soru başına ortalama 32 s, canlı demo için kabul edilebilir ama
   akıcı değil. Süreyi üretilen token sayısı domine ediyor; kısalık kuralına
   uyum sağlanırsa (yukarıdaki madde) hız da iyileşir. Alternatifler:
-  TOP_K'yi 2'ye düşürmek (bağlam kısalır, Q2'deki güvenlik payı azalır —
-  önerilmez) veya cevabı akış halinde (streaming) göstermek.
+  TOP_K'yi 2'ye düşürmek (bağlam kısalır ama Q2'deki güvenlik payı
+  azalır, bu yüzden tercih etmedim) veya cevabı akış halinde (streaming)
+  göstermek.
 
 ### Genel sonuç
 
 Sistem iki demo senaryosunu da güvenilir şekilde karşılıyor: bilinen soruya
 kaynaklı doğru cevap, bilinmeyene dürüst refusal. Tek gerçek başarısızlık
-(Q8) küçük modelin sentez sınırından kaynaklanıyor ve limitasyon olarak
-belgelenecek.
+(Q8) küçük modelin sentez sınırından kaynaklanıyor; README'de limitasyon
+olarak belgeledim.
 
 ## 5. Performans İncelemesi (kapatıldı)
 
@@ -123,18 +123,18 @@ için ~1–3 s — 10 katın üzerinde sapma.
 
 **Teşhis adımları** (hepsi bu makinede ölçüldü, tahmin yok):
 
-1. Sorgu boyunca `nvidia-smi` izlendi: GPU kullanımı %0, bellek 0 MiB,
-   süreç listesi boş — çıkarım tamamen CPU'da.
-2. `manager.discover_eps()`: CUDAExecutionProvider ve
+1. Sorgu boyunca GPU'yu `nvidia-smi` ile izledim: kullanım %0, bellek
+   0 MiB, süreç listesi boş — çıkarım tamamen CPU'da.
+2. `manager.discover_eps()` çağırdım: CUDAExecutionProvider ve
    WebGpuExecutionProvider için `is_registered: False`.
-3. `manager.download_and_register_eps()` çalıştırıldı (~6.5 dk),
+3. `manager.download_and_register_eps()` çalıştırdım (~6.5 dk),
    "başarılı" döndü — ama yeni bir süreçte kayıt durumu tekrar `False`.
    Yeniden hız ölçümünde anlamlı fark yok: aynı 5 soruda ortalama
    35.1 s → 28.4 s; 1.2 katlık fark cevap uzunluklarının koşudan koşuya
    değişmesiyle açıklanabiliyor, GPU'ya geçiş kat mertebesinin çok altında.
-4. Katalog kontrolü: 47 modelin **hiçbirinde GPU varyantı yok**, tümü
+4. Kataloğa baktım: 47 modelin **hiçbirinde GPU varyantı yok**, tümü
    `generic-cpu`.
-5. EP kaydı aynı süreç içinde tekrarlandı: katalog yine 0 GPU varyantı.
+5. EP kaydını aynı süreç içinde tekrarladım: katalog yine 0 GPU varyantı.
 
 **Kök neden.** `foundry-local-sdk` paketi platforma göre farklı binary
 kuruyor: Linux x86_64'te `onnxruntime-gpu` + `onnxruntime-genai-cuda`
@@ -147,6 +147,6 @@ provider'larıyla geliyor.
 
 **Çözüm önerisi (uygulanmadı).** `foundry-local-sdk-winml` varyantı,
 Windows ML entegrasyonuyla daha geniş donanım hızlandırma sunuyor. Zaman
-kısıtı nedeniyle test edilmedi; README'de bilinen limitasyon olarak
-belgelendi. Mevcut CPU süreleri (~25–30 s) canlı demo için kabul
+kısıtı nedeniyle test etmedim; README'de bilinen limitasyon olarak
+belgeledim. Mevcut CPU süreleri (~25–30 s) canlı demo için kabul
 edilebilir düzeyde.

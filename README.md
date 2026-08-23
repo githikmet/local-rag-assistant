@@ -56,10 +56,9 @@ Sabitler (`model alias'ları, chunk boyutu, top-k, yollar`) tek yerde:
 
 ## 3. Kurulum (Windows / PowerShell)
 
-Gereksinimler: Windows, Python 3.9+ (geliştirme 3.13 ile yapıldı),
-model indirme için tek seferlik internet bağlantısı ve modeller için
-~5.3 GB disk alanı (geliştirme ve testler 15.6 GB RAM'li makinede
-yapıldı).
+Gereksinimler: Windows, Python 3.9+ (ben 3.13 kullandım), model indirme
+için tek seferlik internet bağlantısı ve modeller için ~5.3 GB disk
+alanı. Geliştirme ve testleri 15.6 GB RAM'li bir makinede yaptım.
 
 **1. Foundry Local'ı kur:**
 
@@ -150,8 +149,8 @@ modüllere dokunmaz, CLI çalışmaya devam eder:
 streamlit run app.py
 ```
 
-Koyu temalı, kart tabanlı arayüz; tasarım ekran kaydında okunabilirlik
-için yapıldı:
+Koyu temalı, kart tabanlı arayüz; tasarım kararlarını ekran kaydında
+okunabilirlik yönlendirdi:
 
 - **Skor çubukları:** "Retrieved context" panelinde her chunk'ın
   benzerlik skoru renkli yatay çubukla gösterilir (0.60 üstü yeşil,
@@ -173,32 +172,34 @@ Modeller `st.cache_resource` ile bir kez yüklenir; kaynaklar
 
 ## 5. Tasarım Kararları ve Gerekçeleri
 
-**Neden SQLite (özel vektör veritabanı değil)?** Bilgi tabanı 5-10
-belge; bu ölçekte tüm vektörleri okuyup tek tek karşılaştırmak zaten
-anlıktır. Chroma/FAISS gibi araçlar büyük N'de hızlı arama için var —
-burada ek bağımlılık ve öğrenilecek yeni API getirip ölçülebilir hiçbir
-kazanç sağlamazlardı. SQLite ise Python standart kütüphanesiyle gelir,
-sunucusuzdur ve tüm depo tek dosyadır. Genel ilke: basit çözüm ölçülür
-şekilde yetersiz kalmadan özelleşmiş altyapıya geçme.
+**Neden SQLite (özel vektör veritabanı değil)?** SQLite'ı seçtim çünkü
+bilgi tabanı 5-10 belge ve bu ölçekte tüm vektörleri okuyup tek tek
+karşılaştırmak zaten anlık. Chroma/FAISS gibi araçlar büyük N'de hızlı
+arama için var — burada ek bağımlılık getirip ölçülebilir bir kazanç
+sağlamayacaklardı. SQLite ise Python standart kütüphanesiyle geliyor,
+sunucusuz ve tüm depo tek dosya. Basit çözüm yetersiz kalmadan
+özelleşmiş altyapıya geçmek istemedim.
 
-**Neden `CHUNK_TARGET_WORDS = 200`?** İki yönlü bir ödünleşim: çok
-küçük chunk bağlamsız parçalar üretir, çok büyük chunk birden fazla
-konuyu karıştırıp embedding'i "bulanık ortalamaya" çevirir ve LLM'in
-bağlam penceresini şişirir. 200 kelime, bir-iki paragrafı bütün tutacak
-kadar büyük, top-3 ile birlikte bağlamı yönetilebilir tutacak kadar
-küçük. Bölme paragraf sınırlarında yapılır (cümle ortasından kesilmez)
-ve Markdown başlıkları takip eden paragrafa yapıştırılır.
+**Neden `CHUNK_TARGET_WORDS = 200`?** 200'de karar kıldım: bir-iki
+paragrafı bütün tutacak kadar büyük, top-3 ile birlikte bağlamı
+yönetilebilir tutacak kadar küçük. Çok küçük chunk bağlamsız parçalar
+üretiyor; çok büyüğü birden fazla konuyu karıştırıp embedding'i "bulanık
+ortalamaya" çeviriyor ve LLM'in bağlam penceresini şişiriyor. Bölme
+paragraf sınırlarında yapılır (cümle ortasından kesilmez) ve Markdown
+başlıkları takip eden paragrafa yapıştırılır.
 
-**Neden `TOP_K = 3`?** Tek sonuca güvenmemek için — ve bunun somut
-kanıtı testte görüldü: model yaşam döngüsü sorusunda retrieval'ın
+**Neden `TOP_K = 3`?** TOP_K'yı 3'te tuttum çünkü tek sonuca güvenmek
+istemedim — ve bunun somut kanıtını testte gördüm: model yaşam döngüsü
+sorusunda retrieval'ın
 birinci sıradaki chunk'ı yanlış belgeden geldi, ama doğru belgenin
 chunk'ları 2. ve 3. sırada bağlama girdiği için cevap yine doğru üretildi
 (bkz. [TEST_RESULTS.md](TEST_RESULTS.md), Q2). Daha büyük k ise küçük
 bilgi tabanında alakasız metni prompt'a taşımaya başlıyor.
 
 **Neden refusal tespiti metin kontrolüyle (skor eşiğiyle değil)?**
-Sistem promptu reddi sabit bir kalıba bağlıyor; cevabın bu kalıpla
-başlayıp başlamadığına bakmak, modelin *gerçekte* ne yaptığını ölçer.
+Metin kontrolünü seçtim çünkü sistem promptu reddi sabit bir kalıba
+bağlıyor; cevabın bu kalıpla başlayıp başlamadığına bakmak, modelin
+*gerçekte* ne yaptığını ölçüyor.
 Skor eşiği ise ne yapması *gerektiğinin* tahmini olurdu: eşiğin altında
 model yine de cevap verirse ya da üstünde reddederse, ekrandaki kaynak
 gösterimi cevapla çelişirdi.
@@ -207,15 +208,15 @@ gösterimi cevapla çelişirdi.
 Test sırasında model kendi "Sources:" satırını dört farklı biçimde yazdı
 (`[x]`, `[Source: x]`, `<x>`, düz metin). Küçük modelde biçim talimatına
 tam uyum güvenilir değil. Retrieval'ın hangi belgeleri getirdiği ise
-programatik olarak kesin bilinir; CLI modelin satırını atar ve
-`answer_query()`'nin `sources` alanını basar.
+kesin bilgi; bu yüzden kaynakları modelin metninden değil,
+`answer_query()`'nin programatik `sources` alanından gösteriyorum.
 
 **Neden `phi-4-mini`?** Projenin en kritik gereksinimi — "bağlamda yoksa
 bilmiyorum de" — bir talimat takibi meselesi ve phi-4-mini bu boyutta
 talimat takibinde güvenilir çıktı: testte dört refusal senaryosunun
-dördü de birebir istenen kalıpla döndü. Alternatif olarak denenen
-`qwen3-1.7b` elendi: cevaplarında düşünme modu etiketleri üretti ve
-RAG'i yanlış tanımladı, doğruluk kriterini geçemedi.
+dördü de birebir istenen kalıpla döndü. Alternatif olarak `qwen3-1.7b`'yi
+denedim: cevaplarında düşünme modu etiketleri üretti ve RAG'i yanlış
+tanımladı; doğruluk kriterini geçemediği için eledim.
 
 ## 6. Bilinen Limitasyonlar
 
